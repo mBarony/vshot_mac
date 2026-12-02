@@ -24,6 +24,14 @@ Não tem janela principal nem ícone no Dock (`LSUIElement = true`): o ícone na
 
 Baixe o arquivo **`VShot-1.0.0-macOS.dmg`** na página de **Releases**, abra o `.dmg` e arraste **`VShot.app`** para a pasta **Aplicativos**.
 
+> **Aviso de segurança na primeira abertura ("O Item VShot Não Foi Aberto"):**
+> Como o VShot é distribuído sem notarização paga da Apple, na primeira execução o macOS pode exibir o aviso *"A Apple não pôde verificar se o item VShot está livre de algum malware..."*. Para liberar o uso:
+> 1. Clique em **OK** no aviso (não clique em *Mover para o Lixo*).
+> 2. Abra **Ajustes do Sistema → Privacidade e Segurança**.
+> 3. Role até a seção **Segurança**, localize a mensagem sobre o **VShot** e clique em **Abrir Mesmo Assim** (confirme com sua senha ou Touch ID, se solicitado).
+>
+> *(Alternativa via Terminal: `xattr -dr com.apple.quarantine /Applications/VShot.app`)*
+
 Na primeira captura, o macOS pedirá permissão em **Ajustes do Sistema → Privacidade e Segurança → Gravação de Tela**.
 
 ## Configuração (janela gráfica e `vshot.conf`)
