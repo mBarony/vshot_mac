@@ -22,7 +22,7 @@ Não tem janela principal nem ícone no Dock (`LSUIElement = true`): o ícone na
 
 ## Instalação
 
-Baixe o arquivo **`VShot-1.0.0-macOS.dmg`** na página de **Releases**, abra o `.dmg` e arraste **`VShot.app`** para a pasta **Aplicativos**.
+Baixe o arquivo **`VShot-1.0.1-macOS.dmg`** na página de **Releases**, abra o `.dmg` e arraste **`VShot.app`** para a pasta **Aplicativos**.
 
 > **Aviso de segurança na primeira abertura ("O Item VShot Não Foi Aberto"):**
 > Como o VShot é distribuído sem notarização paga da Apple, na primeira execução o macOS pode exibir o aviso *"A Apple não pôde verificar se o item VShot está livre de algum malware..."*. Para liberar o uso:
@@ -54,7 +54,14 @@ Para quem prefere editar em texto puro, há o botão **Editar vshot.conf…** de
 | `iniciar_com_macos` | Abrir no Início da Sessão (`SMAppService.mainApp`): `sim` ou `nao` | `sim` |
 | `alinhar_bordas` | Encaixe e guias de alinhamento (`sim` ou `nao`) | `sim` |
 
-> **Conflitos com atalhos do macOS:** Ao iniciar ou recarregar `vshot.conf`, o VShot consulta automaticamente todos os atalhos ativos do macOS (`CopySymbolicHotKeys`). Se algum atalho configurado conflitar com um atalho ativo do sistema (por exemplo `Cmd+Shift+3/4/5`), o VShot alerta quais teclas conflitam e abre diretamente os **Ajustes de Atalhos de Teclado** do macOS para você desabilitar o atalho do sistema (ou trocar no `vshot.conf`).
+> **Conflitos com atalhos do macOS (como localizar e desativar):**
+> Ao iniciar ou recarregar `vshot.conf`, o VShot verifica automaticamente os atalhos ativos do macOS (`CopySymbolicHotKeys`) e mostra exatamente quais teclas conflitam e com qual função do sistema. Para liberar os atalhos no macOS:
+> 1. Abra **Ajustes do Sistema → Teclado → Atalhos de Teclado…**
+> 2. Na barra lateral esquerda, selecione a categoria indicada no aviso do VShot — para os atalhos de fábrica `Cmd+Shift+3` e `Cmd+Shift+4`, abra **Capturas de Tela** (outros conflitos comuns ficam em **Spotlight**, **Mission Control**, **Layouts de Teclado**, **Serviços** ou **Atalhos de Apps**).
+> 3. Desmarque os itens em conflito — por exemplo, em **Capturas de Tela**:
+>    - **`Shift+Command+3` (`Cmd+Shift+3`)**: *Salvar imagem da tela como arquivo*
+>    - **`Shift+Command+4` (`Cmd+Shift+4`)**: *Salvar seleção como arquivo*
+> 4. Se preferir manter os atalhos nativos do macOS, troque os atalhos do VShot em **Configurações… → Atalhos** (ou em `vshot.conf`).
 
 ## O editor
 
@@ -87,7 +94,7 @@ Requer macOS 14+ e Command Line Tools (`swift`).
 
 ```bash
 ./scripts/build-app.sh   # gera build/VShot.app
-./scripts/build-dmg.sh   # gera build/VShot-1.0.0-macOS.dmg
+./scripts/build-dmg.sh   # gera build/VShot-1.0.1-macOS.dmg
 ```
 
 Para abrir o aplicativo compilado localmente:

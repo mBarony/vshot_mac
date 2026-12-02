@@ -150,26 +150,6 @@ final class HotKeyManager {
         KeyCodeMap.keyLeftArrow, KeyCodeMap.keyRightArrow, KeyCodeMap.keyUpArrow, KeyCodeMap.keyDownArrow
     ]
 
-    private static let symbolicHotKeyNames: [String: String] = [
-        "28": "Captura de tela como arquivo (macOS)",
-        "29": "Copiar captura de tela (macOS)",
-        "30": "Captura de área como arquivo (macOS)",
-        "31": "Copiar captura de área (macOS)",
-        "184": "Opções de captura de tela e gravação (macOS)",
-        "64": "Busca do Spotlight (macOS)",
-        "65": "Janela de busca do Finder (macOS)",
-        "60": "Fonte de entrada anterior (macOS)",
-        "61": "Próxima fonte de entrada (macOS)",
-        "32": "Mission Control (macOS)",
-        "33": "Janelas do aplicativo (macOS)",
-        "79": "Mover um espaço à esquerda (macOS)",
-        "81": "Mover um espaço à direita (macOS)",
-        "118": "Alternar para Mesa 1 (macOS)",
-        "119": "Alternar para Mesa 2 (macOS)",
-        "120": "Alternar para Mesa 3 (macOS)",
-        "121": "Alternar para Mesa 4 (macOS)"
-    ]
-
     /// Aggregates active macOS system hotkeys from fresh OS sources:
     /// 1. Direct read of `~/Library/Preferences/com.apple.symbolichotkeys.plist` (named entries, zero stale cache)
     /// 2. Carbon `CopySymbolicHotKeys` (live WindowServer state, including unmodified OS defaults)
@@ -206,7 +186,7 @@ final class HotKeyManager {
                         keyCode: code,
                         modifiers: mods,
                         enabled: true,
-                        sourceName: symbolicHotKeyNames[idKey] ?? "Atalho do macOS (#\(idKey))"
+                        sourceName: HotKeyConflictDetector.symbolicHotKeyName(forID: idKey)
                     ))
                 } else {
                     disabledFromPlist.insert(KeyCombo(modifiers: mods, keyCode: code))
@@ -239,7 +219,7 @@ final class HotKeyManager {
                     keyCode: code,
                     modifiers: mods,
                     enabled: true,
-                    sourceName: "Atalho de Teclado do macOS"
+                    sourceName: HotKeyConflictDetector.defaultSystemHotKeyName(for: combo)
                 ))
             }
         }
@@ -254,7 +234,7 @@ final class HotKeyManager {
                         keyCode: combo.keyCode,
                         modifiers: combo.modifiers,
                         enabled: true,
-                        sourceName: "Atalho de App: \(menuTitle)"
+                        sourceName: "Atalhos de Apps → \(menuTitle)"
                     ))
                 }
             }
@@ -275,7 +255,7 @@ final class HotKeyManager {
                         keyCode: combo.keyCode,
                         modifiers: combo.modifiers,
                         enabled: true,
-                        sourceName: "Serviço do macOS: \(svcName)"
+                        sourceName: "Serviços → \(svcName)"
                     ))
                 }
             }

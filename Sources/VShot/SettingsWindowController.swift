@@ -54,8 +54,8 @@ final class SettingsWindowController: NSWindowController, NSWindowDelegate {
         self.onRecordingChanged = onRecordingChanged
         self.onClosed = onClosed
 
-        let width: CGFloat = 580
-        let height: CGFloat = 460
+        let width: CGFloat = 620
+        let height: CGFloat = 500
         let screen = MonitorUtils.screenContainingCursor()
         let work = screen.visibleFrame
         let rect = NSRect(
@@ -321,10 +321,10 @@ final class SettingsWindowController: NSWindowController, NSWindowDelegate {
         conflictBanner.layer?.borderWidth = 1
         conflictBanner.translatesAutoresizingMaskIntoConstraints = false
 
-        conflictLabel.font = NSFont.systemFont(ofSize: 12)
+        conflictLabel.font = NSFont.systemFont(ofSize: 11.5)
         conflictLabel.textColor = .labelColor
         conflictLabel.lineBreakMode = .byWordWrapping
-        conflictLabel.maximumNumberOfLines = 3
+        conflictLabel.maximumNumberOfLines = 0
         conflictLabel.translatesAutoresizingMaskIntoConstraints = false
         conflictLabel.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
         conflictLabel.setContentHuggingPriority(.defaultLow, for: .horizontal)
@@ -343,7 +343,7 @@ final class SettingsWindowController: NSWindowController, NSWindowDelegate {
             conflictLabel.leadingAnchor.constraint(equalTo: conflictBanner.leadingAnchor, constant: 12),
             conflictLabel.topAnchor.constraint(equalTo: conflictBanner.topAnchor, constant: 10),
             conflictLabel.bottomAnchor.constraint(equalTo: conflictBanner.bottomAnchor, constant: -10),
-            conflictLabel.trailingAnchor.constraint(lessThanOrEqualTo: openMacShortcutsBtn.leadingAnchor, constant: -12),
+            conflictLabel.trailingAnchor.constraint(equalTo: openMacShortcutsBtn.leadingAnchor, constant: -12),
 
             openMacShortcutsBtn.trailingAnchor.constraint(equalTo: conflictBanner.trailingAnchor, constant: -12),
             openMacShortcutsBtn.centerYAnchor.constraint(equalTo: conflictBanner.centerYAnchor),
@@ -510,13 +510,8 @@ final class SettingsWindowController: NSWindowController, NSWindowDelegate {
         } else {
             conflictBanner.layer?.borderColor = NSColor.systemOrange.withAlphaComponent(0.75).cgColor
             conflictBanner.layer?.backgroundColor = NSColor.systemOrange.withAlphaComponent(0.16).cgColor
-            let names = conflicts.map { c -> String in
-                if let desc = c.systemDescription {
-                    return "\(c.actionName) (\(c.combo.displayString) — \(desc))"
-                }
-                return "\(c.actionName) (\(c.combo.displayString))"
-            }.joined(separator: "; ")
-            conflictLabel.stringValue = "⚠ Conflito com o macOS: \(names)."
+            let list = conflicts.map { "• \($0.detailedLine)" }.joined(separator: "\n")
+            conflictLabel.stringValue = "⚠ Conflito em Ajustes do Sistema → Teclado → Atalhos de Teclado:\n\(list)"
             openMacShortcutsBtn.isHidden = false
             openMacShortcutsBtn.title = "Abrir Atalhos do macOS"
         }

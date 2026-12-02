@@ -65,10 +65,23 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             try hotkeys.registerAll(config: config)
         } catch {
             HotKeyManager.openKeyboardShortcutsSettings()
+            let conflicts = HotKeyManager.systemConflicts(for: config)
             let alert = NSAlert()
             alert.alertStyle = .critical
             alert.messageText = "Conflito de teclas de atalho no VShot"
-            alert.informativeText = "\(error.localizedDescription).\n\nOs Ajustes de Atalhos de Teclado do macOS foram abertos para que você desabilite o atalho conflitante, ou troque o atalho nas Configurações do VShot."
+            if !conflicts.isEmpty {
+                let list = conflicts.map { "• \($0.detailedLine)" }.joined(separator: "\n")
+                alert.informativeText = """
+                \(error.localizedDescription).
+
+                Conflitos encontrados com atalhos ativos do macOS:
+                \(list)
+
+                Abra Ajustes do Sistema → Teclado → Atalhos de Teclado, selecione a categoria indicada acima e desmarque os atalhos conflitantes, ou troque as teclas nas Configurações do VShot.
+                """
+            } else {
+                alert.informativeText = "\(error.localizedDescription).\n\nOs Ajustes de Atalhos de Teclado do macOS foram abertos (Ajustes do Sistema → Teclado → Atalhos de Teclado) para que você desabilite o atalho conflitante, ou troque o atalho nas Configurações do VShot."
+            }
             alert.addButton(withTitle: "Abrir Configurações")
             alert.addButton(withTitle: "Sair")
             NSApp.activate(ignoringOtherApps: true)
@@ -267,23 +280,18 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         HotKeyManager.openKeyboardShortcutsSettings()
 
         let list = conflicts
-            .map { c in
-                if let desc = c.systemDescription {
-                    return "• \(c.actionName) (\(c.combo.displayString)) — \(desc)"
-                }
-                return "• \(c.actionName) (\(c.combo.displayString))"
-            }
+            .map { "• \($0.detailedLine)" }
             .joined(separator: "\n")
 
         let alert = NSAlert()
         alert.alertStyle = .warning
         alert.messageText = "Conflito com atalhos do macOS"
         alert.informativeText = """
-        Os seguintes atalhos do VShot já estão ativados nos Atalhos de Teclado do macOS:
+        Os seguintes atalhos do VShot estão em conflito com atalhos ativos do macOS:
 
         \(list)
 
-        Os Ajustes de Teclado foram abertos para que você desabilite esses atalhos no sistema e elimine o conflito (ou abra as Configurações do VShot para escolher outras teclas).
+        Abra Ajustes do Sistema → Teclado → Atalhos de Teclado, selecione a categoria indicada acima (ex.: Capturas de Tela) e desmarque os itens em conflito — ou abra as Configurações do VShot para escolher outras teclas.
         """
         alert.addButton(withTitle: "OK")
         alert.addButton(withTitle: "Abrir Ajustes de Atalhos")

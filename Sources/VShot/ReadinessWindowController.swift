@@ -31,8 +31,8 @@ final class ReadinessWindowController: NSWindowController, NSWindowDelegate {
         self.onOpenSettings = onOpenSettings
         self.onClosed = onClosed
 
-        let width: CGFloat = 600
-        let height: CGFloat = 490
+        let width: CGFloat = 640
+        let height: CGFloat = 500
         let screen = MonitorUtils.screenContainingCursor()
         let work = screen.visibleFrame
         let rect = NSRect(
@@ -133,6 +133,7 @@ final class ReadinessWindowController: NSWindowController, NSWindowDelegate {
             hotkeysCard.widthAnchor.constraint(equalTo: stack.widthAnchor),
             notifCard.widthAnchor.constraint(equalTo: stack.widthAnchor),
 
+            summaryLabel.topAnchor.constraint(greaterThanOrEqualTo: stack.bottomAnchor, constant: 12),
             summaryLabel.leadingAnchor.constraint(equalTo: root.leadingAnchor, constant: 20),
             summaryLabel.trailingAnchor.constraint(equalTo: root.trailingAnchor, constant: -20),
             summaryLabel.bottomAnchor.constraint(equalTo: doneBtn.topAnchor, constant: -10),
@@ -242,15 +243,10 @@ final class ReadinessWindowController: NSWindowController, NSWindowDelegate {
             )
         } else {
             pendingCount += 1
-            let desc = conflicts.map { c -> String in
-                if let sys = c.systemDescription {
-                    return "\(c.combo.displayString) (\(sys))"
-                }
-                return "\(c.combo.displayString) (\(c.actionName))"
-            }.joined(separator: "; ")
+            let list = conflicts.map { "• \($0.detailedLine)" }.joined(separator: "\n")
             hotkeysCard.configure(
                 state: .warning,
-                detail: "Em conflito com o macOS: \(desc). Desmarque-os em Atalhos de Teclado ou troque no VShot.",
+                detail: "Ajustes do Sistema → Teclado → Atalhos de Teclado:\n\(list)\nDesmarque na categoria indicada acima ou troque no VShot.",
                 primaryTitle: "Atalhos do macOS",
                 primaryAction: { HotKeyManager.openKeyboardShortcutsSettings() },
                 secondaryTitle: "Trocar no VShot",
@@ -281,6 +277,21 @@ final class ReadinessWindowController: NSWindowController, NSWindowDelegate {
             let plural = pendingCount == 1 ? "1 item precisa" : "\(pendingCount) itens precisam"
             summaryLabel.stringValue = "⚠ \(plural) de atenção para funcionamento completo."
         }
+
+        resizeToFitContent()
+    }
+
+    private func resizeToFitContent() {
+        guard let window = window, let root = window.contentView else { return }
+        root.layoutSubtreeIfNeeded()
+        let targetHeight = max(500, ceil(root.fittingSize.height))
+        let currentContentHeight = window.contentRect(forFrameRect: window.frame).height
+        guard abs(targetHeight - currentContentHeight) > 1 else { return }
+        let delta = targetHeight - currentContentHeight
+        var frame = window.frame
+        frame.origin.y -= delta
+        frame.size.height += delta
+        window.setFrame(frame, display: true)
     }
 
     private func updateNotificationCard() {
@@ -401,7 +412,7 @@ private final class ReadinessCardView: NSView {
         detailLabel.font = NSFont.systemFont(ofSize: 11.5)
         detailLabel.textColor = .secondaryLabelColor
         detailLabel.lineBreakMode = .byWordWrapping
-        detailLabel.maximumNumberOfLines = 3
+        detailLabel.maximumNumberOfLines = 0
         detailLabel.translatesAutoresizingMaskIntoConstraints = false
         detailLabel.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
 
@@ -445,7 +456,7 @@ private final class ReadinessCardView: NSView {
             textStack.leadingAnchor.constraint(equalTo: badgeLabel.trailingAnchor, constant: 8),
             textStack.topAnchor.constraint(equalTo: topAnchor, constant: 10),
             textStack.bottomAnchor.constraint(equalTo: bottomAnchor, constant: -10),
-            textStack.trailingAnchor.constraint(lessThanOrEqualTo: buttonsStack.leadingAnchor, constant: -12),
+            textStack.trailingAnchor.constraint(equalTo: buttonsStack.leadingAnchor, constant: -12),
 
             buttonsStack.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -12),
             buttonsStack.centerYAnchor.constraint(equalTo: centerYAnchor),

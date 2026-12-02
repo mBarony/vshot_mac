@@ -29,9 +29,9 @@ struct CoreTests {
 
         let systemKeys: [SystemHotKeyEntry] = [
             // Enabled Cmd+Shift+3 -> MUST conflict with sourceName preserved
-            SystemHotKeyEntry(keyCode: KeyCodeMap.key3, modifiers: [.cmd, .shift], enabled: true, sourceName: "Captura de tela como arquivo (macOS)"),
+            SystemHotKeyEntry(keyCode: KeyCodeMap.key3, modifiers: [.cmd, .shift], enabled: true, sourceName: HotKeyConflictDetector.symbolicHotKeyName(forID: "28")),
             // Disabled Cmd+Shift+4 -> MUST NOT conflict
-            SystemHotKeyEntry(keyCode: KeyCodeMap.key4, modifiers: [.cmd, .shift], enabled: false, sourceName: "Captura de área como arquivo (macOS)"),
+            SystemHotKeyEntry(keyCode: KeyCodeMap.key4, modifiers: [.cmd, .shift], enabled: false, sourceName: HotKeyConflictDetector.symbolicHotKeyName(forID: "30")),
             // Unrelated enabled Cmd+Shift+5 -> MUST NOT conflict
             SystemHotKeyEntry(keyCode: KeyCodeMap.key5, modifiers: [.cmd, .shift], enabled: true)
         ]
@@ -40,7 +40,14 @@ struct CoreTests {
         #expect(conflicts.count == 1)
         #expect(conflicts[0].configKey == "captura_area")
         #expect(conflicts[0].combo == KeyCombo(modifiers: [.cmd, .shift], keyCode: KeyCodeMap.key3))
-        #expect(conflicts[0].systemDescription == "Captura de tela como arquivo (macOS)")
+        #expect(conflicts[0].systemDescription == "Capturas de Tela → Salvar imagem da tela como arquivo")
+        #expect(conflicts[0].detailedLine == "Capturar área — conflito com Cmd+Shift+3: Capturas de Tela → Salvar imagem da tela como arquivo")
+
+        // Verify factory default combo fallback (used for CopySymbolicHotKeys entries missing from plist)
+        let cmdShift4 = KeyCombo(modifiers: [.cmd, .shift], keyCode: KeyCodeMap.key4)
+        #expect(HotKeyConflictDetector.defaultSystemHotKeyName(for: cmdShift4) == "Capturas de Tela → Salvar seleção como arquivo")
+        #expect(HotKeyConflictDetector.symbolicHotKeyName(forID: "30") == "Capturas de Tela → Salvar seleção como arquivo")
+        #expect(HotKeyConflictDetector.defaultSystemHotKeyName(for: KeyCombo(modifiers: [.cmd, .shift], keyCode: KeyCodeMap.key9)) == "Atalho de Teclado do macOS")
 
         // Verify Apple key equivalent parsing (NSUserKeyEquivalents / pbs Services)
         #expect(HotKeyConflictDetector.parseAppleKeyEquivalent("^$1") == KeyCombo(modifiers: [.ctrl, .shift], keyCode: KeyCodeMap.key1))

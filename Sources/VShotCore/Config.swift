@@ -75,8 +75,13 @@ public enum KeyCodeMap {
     public static let keyN: UInt32 = 0x2D
     public static let keyM: UInt32 = 0x2E
     public static let keyTab: UInt32 = 0x30
+    public static let keySpace: UInt32 = 0x31
+    public static let keyGrave: UInt32 = 0x32
     public static let keyDelete: UInt32 = 0x33
     public static let keyEscape: UInt32 = 0x35
+    public static let keyComma: UInt32 = 0x2B
+    public static let keySlash: UInt32 = 0x2C
+    public static let keyPeriod: UInt32 = 0x2F
     public static let keyForwardDelete: UInt32 = 0x75
     public static let keyLeftArrow: UInt32 = 0x7B
     public static let keyRightArrow: UInt32 = 0x7C
@@ -555,9 +560,134 @@ public struct HotKeyConflict: Equatable, Sendable {
         self.combo = combo
         self.systemDescription = systemDescription
     }
+
+    /// Human-readable line identifying the VShot action, conflicting shortcut, and macOS shortcut name/category.
+    public var detailedLine: String {
+        if let desc = systemDescription, !desc.isEmpty {
+            return "\(actionName) — conflito com \(combo.displayString): \(desc)"
+        }
+        return "\(actionName) — conflito com \(combo.displayString)"
+    }
 }
 
 public enum HotKeyConflictDetector {
+    /// Official macOS (pt-BR) `Categoria → Nome do atalho` descriptions indexed by `AppleSymbolicHotKeys` ID.
+    public static let symbolicHotKeyNames: [String: String] = [
+        // Capturas de Tela
+        "28": "Capturas de Tela → Salvar imagem da tela como arquivo",
+        "29": "Capturas de Tela → Copiar tela para área de transferência",
+        "30": "Capturas de Tela → Salvar seleção como arquivo",
+        "31": "Capturas de Tela → Copiar seleção para área de transferência",
+        "184": "Capturas de Tela → Opções de captura de tela e gravação",
+        "181": "Capturas de Tela → Salvar a imagem da Touch Bar como um arquivo",
+        "182": "Capturas de Tela → Copiar a imagem da Touch Bar para a área de transferência",
+        "261": "Capturas de Tela → Pergunte à Siri sobre área selecionada",
+        "263": "Capturas de Tela → Pergunte à Siri sobre a janela ativa",
+        // Spotlight
+        "64": "Spotlight → Mostrar busca do Spotlight",
+        "65": "Spotlight → Mostrar janela de busca do Finder",
+        // Layouts de Teclado
+        "60": "Layouts de Teclado → Selecionar o layout do teclado anterior",
+        "61": "Layouts de Teclado → Selecionar o próximo layout no menu Entrada",
+        // Mission Control
+        "32": "Mission Control → Mission Control",
+        "33": "Mission Control → Janelas do aplicativo",
+        "36": "Mission Control → Mostrar Mesa",
+        "79": "Mission Control → Mover para a esquerda um Space",
+        "81": "Mission Control → Mover para a direita um Space",
+        "118": "Mission Control → Ir para a Mesa 1",
+        "119": "Mission Control → Ir para a Mesa 2",
+        "120": "Mission Control → Ir para a Mesa 3",
+        "121": "Mission Control → Ir para a Mesa 4",
+        // Launchpad e Dock
+        "52": "Launchpad e Dock → Ativar/desativar Ocultação do Dock",
+        // Teclado
+        "7": "Teclado → Mover o foco para a barra de menus",
+        "8": "Teclado → Mover o foco para o Dock",
+        "9": "Teclado → Mover o foco para a janela ativa ou próxima janela",
+        "10": "Teclado → Mover o foco para a barra de ferramentas da janela",
+        "11": "Teclado → Mover o foco para a janela flutuante",
+        "12": "Teclado → Ativar ou desativar o acesso ao teclado",
+        "13": "Teclado → Alterar a maneira que a tabulação move o foco",
+        "27": "Teclado → Mover o foco para a próxima janela",
+        "57": "Teclado → Mover o foco para os menus de estado",
+        // Atalhos de Apps
+        "98": "Atalhos de Apps → Mostrar menu de Ajuda",
+        // Acessibilidade
+        "15": "Acessibilidade → Ativar ou desativar o zoom",
+        "17": "Acessibilidade → Ampliar",
+        "19": "Acessibilidade → Reduzir",
+        "21": "Acessibilidade → Inverter cores",
+        "25": "Acessibilidade → Aumentar contraste",
+        "26": "Acessibilidade → Diminuir contraste",
+        "59": "Acessibilidade → Ativar ou desativar o VoiceOver",
+        "162": "Acessibilidade → Mostrar Controles de Acessibilidade",
+        // Janelas
+        "233": "Janelas → Minimizar"
+    ]
+
+    /// Factory-default macOS shortcut descriptions keyed by `KeyCombo`, used when `CopySymbolicHotKeys`
+    /// reports an unmodified OS default that is not yet persisted in `com.apple.symbolichotkeys.plist`.
+    public static let defaultSystemHotKeyNames: [KeyCombo: String] = [
+        // Capturas de Tela
+        KeyCombo(modifiers: [.cmd, .shift], keyCode: KeyCodeMap.key3): "Capturas de Tela → Salvar imagem da tela como arquivo",
+        KeyCombo(modifiers: [.cmd, .ctrl, .shift], keyCode: KeyCodeMap.key3): "Capturas de Tela → Copiar tela para área de transferência",
+        KeyCombo(modifiers: [.cmd, .shift], keyCode: KeyCodeMap.key4): "Capturas de Tela → Salvar seleção como arquivo",
+        KeyCombo(modifiers: [.cmd, .ctrl, .shift], keyCode: KeyCodeMap.key4): "Capturas de Tela → Copiar seleção para área de transferência",
+        KeyCombo(modifiers: [.cmd, .shift], keyCode: KeyCodeMap.key5): "Capturas de Tela → Opções de captura de tela e gravação",
+        KeyCombo(modifiers: [.cmd, .shift], keyCode: KeyCodeMap.key6): "Capturas de Tela → Pergunte à Siri sobre área selecionada",
+        KeyCombo(modifiers: [.cmd, .shift], keyCode: KeyCodeMap.key7): "Capturas de Tela → Salvar a imagem da Touch Bar como um arquivo",
+        KeyCombo(modifiers: [.cmd, .ctrl, .shift], keyCode: KeyCodeMap.key7): "Capturas de Tela → Copiar a imagem da Touch Bar para a área de transferência",
+        // Spotlight
+        KeyCombo(modifiers: [.cmd], keyCode: KeyCodeMap.keySpace): "Spotlight → Mostrar busca do Spotlight",
+        KeyCombo(modifiers: [.cmd, .alt], keyCode: KeyCodeMap.keySpace): "Spotlight → Mostrar janela de busca do Finder",
+        // Layouts de Teclado
+        KeyCombo(modifiers: [.ctrl], keyCode: KeyCodeMap.keySpace): "Layouts de Teclado → Selecionar o layout do teclado anterior",
+        KeyCombo(modifiers: [.ctrl, .alt], keyCode: KeyCodeMap.keySpace): "Layouts de Teclado → Selecionar o próximo layout no menu Entrada",
+        // Mission Control
+        KeyCombo(modifiers: [.ctrl], keyCode: KeyCodeMap.keyUpArrow): "Mission Control → Mission Control",
+        KeyCombo(modifiers: [.ctrl], keyCode: KeyCodeMap.keyDownArrow): "Mission Control → Janelas do aplicativo",
+        KeyCombo(modifiers: [.ctrl], keyCode: KeyCodeMap.keyLeftArrow): "Mission Control → Mover para a esquerda um Space",
+        KeyCombo(modifiers: [.ctrl], keyCode: KeyCodeMap.keyRightArrow): "Mission Control → Mover para a direita um Space",
+        KeyCombo(modifiers: [.ctrl], keyCode: KeyCodeMap.key1): "Mission Control → Ir para a Mesa 1",
+        KeyCombo(modifiers: [.ctrl], keyCode: KeyCodeMap.key2): "Mission Control → Ir para a Mesa 2",
+        KeyCombo(modifiers: [.ctrl], keyCode: KeyCodeMap.key3): "Mission Control → Ir para a Mesa 3",
+        KeyCombo(modifiers: [.ctrl], keyCode: KeyCodeMap.key4): "Mission Control → Ir para a Mesa 4",
+        // Launchpad e Dock
+        KeyCombo(modifiers: [.cmd, .alt], keyCode: KeyCodeMap.keyD): "Launchpad e Dock → Ativar/desativar Ocultação do Dock",
+        // Teclado
+        KeyCombo(modifiers: [.ctrl], keyCode: KeyCodeMap.keyF1): "Teclado → Ativar ou desativar o acesso ao teclado",
+        KeyCombo(modifiers: [.ctrl], keyCode: KeyCodeMap.keyF2): "Teclado → Mover o foco para a barra de menus",
+        KeyCombo(modifiers: [.ctrl], keyCode: KeyCodeMap.keyF3): "Teclado → Mover o foco para o Dock",
+        KeyCombo(modifiers: [.ctrl], keyCode: KeyCodeMap.keyF4): "Teclado → Mover o foco para a janela ativa ou próxima janela",
+        KeyCombo(modifiers: [.ctrl], keyCode: KeyCodeMap.keyF5): "Teclado → Mover o foco para a barra de ferramentas da janela",
+        KeyCombo(modifiers: [.ctrl], keyCode: KeyCodeMap.keyF6): "Teclado → Mover o foco para a janela flutuante",
+        KeyCombo(modifiers: [.ctrl], keyCode: KeyCodeMap.keyF7): "Teclado → Alterar a maneira que a tabulação move o foco",
+        KeyCombo(modifiers: [.ctrl], keyCode: KeyCodeMap.keyF8): "Teclado → Mover o foco para os menus de estado",
+        KeyCombo(modifiers: [.cmd], keyCode: KeyCodeMap.keyGrave): "Teclado → Mover o foco para a próxima janela",
+        // Atalhos de Apps
+        KeyCombo(modifiers: [.cmd, .shift], keyCode: KeyCodeMap.keySlash): "Atalhos de Apps → Mostrar menu de Ajuda",
+        // Acessibilidade
+        KeyCombo(modifiers: [.cmd, .alt], keyCode: KeyCodeMap.key8): "Acessibilidade → Ativar ou desativar o zoom",
+        KeyCombo(modifiers: [.cmd, .alt], keyCode: KeyCodeMap.keyEqual): "Acessibilidade → Ampliar",
+        KeyCombo(modifiers: [.cmd, .alt], keyCode: KeyCodeMap.keyMinus): "Acessibilidade → Reduzir",
+        KeyCombo(modifiers: [.cmd, .ctrl, .alt], keyCode: KeyCodeMap.key8): "Acessibilidade → Inverter cores",
+        KeyCombo(modifiers: [.cmd, .ctrl, .alt], keyCode: KeyCodeMap.keyPeriod): "Acessibilidade → Aumentar contraste",
+        KeyCombo(modifiers: [.cmd, .ctrl, .alt], keyCode: KeyCodeMap.keyComma): "Acessibilidade → Diminuir contraste",
+        KeyCombo(modifiers: [.cmd], keyCode: KeyCodeMap.keyF5): "Acessibilidade → Ativar ou desativar o VoiceOver",
+        KeyCombo(modifiers: [.cmd, .alt], keyCode: KeyCodeMap.keyF5): "Acessibilidade → Mostrar Controles de Acessibilidade",
+        // Janelas
+        KeyCombo(modifiers: [.cmd], keyCode: KeyCodeMap.keyM): "Janelas → Minimizar"
+    ]
+
+    public static func symbolicHotKeyName(forID id: String) -> String {
+        symbolicHotKeyNames[id] ?? "Atalho do macOS (#\(id))"
+    }
+
+    public static func defaultSystemHotKeyName(for combo: KeyCombo) -> String {
+        defaultSystemHotKeyNames[combo] ?? "Atalho de Teclado do macOS"
+    }
+
     public static func findConflicts(config: Config, systemHotKeys: [SystemHotKeyEntry]) -> [HotKeyConflict] {
         var enabledMap: [KeyCombo: String] = [:]
         for entry in systemHotKeys where entry.enabled {
